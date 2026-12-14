@@ -9,3 +9,12 @@
 
 ## Validation status
 Syntax and CLI help checks only for this integrated preview. Physical-device validation, parser accuracy, signature verification, and independent evidence integrity verification remain outstanding.
+
+
+## Structured content-provider acquisition
+
+The `Structured_Forensics.py` CLI separately queries the accessible call log, SMS, contacts and MediaStore URI endpoints. Collect each module's raw stdout and stderr, then review `Collection_Status.csv`. Values are parsed using the requested projection fields; manually compare representative parsed records to raw entries, especially records containing commas or delimiter-like text. A permission error must be described as `PERMISSION_DENIED`, never as an absence of calls, messages or contacts.
+
+Document collection time, device authorization, serial, Android release, local time zone, command invocation, and whether a source was unavailable. Treat read-only commands as live interactions that still change some device state. Verify hashes independently and preserve evidence in restricted storage; never commit actual call/SMS/contacts/media metadata to a public repository.
+
+No protected app data, deleted content, WhatsApp/Telegram chats or calls, or full file content is acquired by this module. File metadata is not a substitute for inspecting original images or videos. The new structured collectors have not yet undergone physical-device validation.
