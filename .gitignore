@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+*.csv
+*.xlsx
+*.apk
+*.log
+*.txt
+!requirements.txt
+Mobile_Forensics_*/
+Raw/
+evidence/
+reports/
