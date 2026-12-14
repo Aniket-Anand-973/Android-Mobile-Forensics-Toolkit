@@ -31,3 +31,36 @@ A timestamped Mobile_Forensics_ directory contains Raw/, CSV tables, Call_Histor
 Use only on devices you own or are explicitly authorized to examine. Live ADB acquisition changes device state; it is not a physical image or write-blocked acquisition. Android permissions vary. No root, lock bypass, deleted data recovery, private chat extraction or credential extraction. Permission parsing may misattribute entries in package dumps; verify against raw evidence. Call-log text is not an unambiguous serialization format; unusual values can affect parsing. Sensitive permissions are not malware verdicts. Do not publish actual evidence, identifiers or contact details. No external reputation service is used.
 
 See [methodology](docs/METHODOLOGY.md) for validation and evidence handling. This preview has not been validated on a physical device after integration.
+
+
+## Structured CSV acquisition (calls, SMS, contacts and media)
+
+`Structured_Forensics.py` complements `All_App_Forensics.py` with a separate CSV for each accessible content-provider module:
+
+| Module | CSV | Notes |
+|---|---|---|
+| Calls | `calls.csv` | Call number, name, date in IST, duration, direction |
+| SMS | `sms.csv` | Accessible SMS addresses, text, dates and direction (often restricted) |
+| Contacts | `contacts.csv` | Accessible contact names and numbers (often restricted) |
+| Images | `images.csv` | MediaStore image metadata; not the images themselves |
+| Videos | `videos.csv` | MediaStore video metadata |
+| Audio | `audio.csv` | MediaStore audio metadata |
+| Downloads | `downloads.csv` | MediaStore download metadata, if exposed |
+
+Run from Windows CMD (use the real path to your `adb.exe`):
+
+```cmd
+py Structured_Forensics.py --adb "C:\\Users\\YOUR_USER\\Downloads\\platform-tools-latest-windows\\platform-tools\\adb.exe" --serial YOUR_DEVICE_SERIAL
+```
+
+To collect selected modules:
+
+```cmd
+py Structured_Forensics.py --adb adb --modules calls sms contacts
+```
+
+The command creates `Structured_Forensics_YYYYMMDD_HHMMSS_ffffff/` under your home folder, with `Raw/` responses, a separate CSV per module, `Collection_Status.csv` and `Evidence_Hashes.csv`.
+
+**Important:** Android often blocks direct `adb shell content query` access to SMS and contacts. A CSV with only a header does **not** mean the device contains no evidence: inspect `Collection_Status.csv`. For denied providers, obtain a lawful, consent-based export on the device and analyze that separately. This module does not acquire WhatsApp/Telegram private messages, private app databases, deleted items, or media file contents.
+
+The content-provider text format is not fully unambiguous if a value contains delimiter-like sequences; preserve and validate raw output. The tool does not conduct a forensic examination of all apps automatically.
